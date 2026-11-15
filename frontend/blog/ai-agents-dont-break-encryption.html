@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="AI agents don't weaken X25519 or AES. They operate at the endpoints—reading screens, memory, and notifications without touching the cryptography." />
+    <title>AI agents don't break end-to-end encryption. They go around it. / HALONYX</title>
+    <link rel="stylesheet" href="../css/blog.css?v=20261021" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="../index.html" aria-label="Halonyx home"><span class="brand-mark" aria-hidden="true">H</span><span>HALONYX</span></a>
+      <nav class="nav-links" aria-label="Primary navigation"><a href="../index.html#protocol">PROTOCOL</a><a href="../index.html#principles">CAPABILITIES</a><a href="../blog.html" aria-current="page">BLOG</a></nav>
+      <a class="nav-cta" href="https://halonyx.onrender.com" target="_blank" rel="noreferrer">OPEN APP <span>↗</span></a>
+    </header>
+    <main class="article-main section-shell">
+      <a class="legal-back" href="../blog.html">← ALL ARTICLES</a>
+      <article class="article-content">
+        <header class="article-top">
+          <span class="blog-kicker">SECURITY / DEV COMMUNITY</span>
+          <h1>AI agents don't break end-to-end encryption. They go around it.</h1>
+          <div class="article-meta">BY ABHIRAM&nbsp;&nbsp;·&nbsp;&nbsp;NOVEMBER 15, 2026&nbsp;&nbsp;·&nbsp;&nbsp;5 MIN READ</div>
+          <p class="article-source">Originally published on <a href="https://dev.to/21espendemp1aaa/ai-agents-dont-break-end-to-end-encryption-they-go-around-it-2og9" target="_blank" rel="noopener noreferrer">DEV Community ↗</a></p>
+        </header>
+
+        <p>I'm building Halonyx, an open-source Signal Protocol messenger. I started it to learn how X3DH and the Double Ratchet work from first principles. It isn't audited and it isn't for production. Lately I've been trying to work out what AI agents change for a project like this, and my answer is smaller and stranger than "AI breaks encryption."</p>
+
+        <p>It doesn't. Nothing about agents weakens X25519 or AES. What changes is where the weak point sits.</p>
+
+        <h2>The message is safe. The screen isn't.</h2>
+
+        <p>End-to-end encryption protects a message between two devices. Once it arrives, it is decrypted and shown on a screen, held in memory, possibly stored, and possibly echoed into a notification. An agent that runs on that device with broad permissions can read all of it without touching the cryptography.</p>
+
+        <p>I used to treat the endpoint as someone else's problem. I now think it belongs in the threat model, because the thing that reads your screen is increasingly a product feature that ships with the operating system, not malware.</p>
+
+        <p>Windows Recall is the clearest example. It screenshots the desktop every few seconds and builds a searchable database from the text. Any messenger open on that desktop ends up in the database. As far as I know, Signal Desktop responded by using a digital rights management flag that blocks screenshots. That works, but it also affects screen readers, which people with low vision rely on. I don't know a better option the app had. The point for me is that the available defense was blunt, and the cost landed on accessibility.</p>
+
+        <p>I'm a client developer, so that stuck with me. If I plan security and accessibility separately, an operating system change can force me to choose between them later.</p>
+
+        <h2>Why agents want so much access</h2>
+
+        <p>Take a task that sounds harmless: planning a friend's birthday dinner. To do it well, an agent needs message history to know who's coming, dietary restrictions, a calendar, a payment method, and a browser to make the booking. Each permission is reasonable on its own, and together they give the agent a lot.</p>
+
+        <p>The risky part is the browser. When the agent loads a restaurant's page, it reads text it didn't write and can't verify. That text can contain instructions, such as sending out data the agent can see. This is prompt injection, and as far as I know it's still unsolved. A multi-step task also means many steps where nobody is watching. A low-risk job (find a date) becomes a high-risk one because of what the agent has to hold in order to finish it.</p>
+
+        <p>Moving the model to a remote server doesn't fix this. You can encrypt the connection to the inference server perfectly well. The agent still needs your data to do its job, and that data still leaves your device.</p>
+
+        <h2>The two-person problem</h2>
+
+        <p>A chat has at least two people in it. If I give an agent broad access to my phone, I'm also giving it access to what the other person told me. They never agreed to that.</p>
+
+        <p>I think this is the strongest argument for treating agent access as a decision the app can weigh in on. The mechanism I'd want is simple:</p>
+
+        <ul>
+          <li>Agent access to a messenger is off by default.</li>
+          <li>The app developer can declare that agents shouldn't read its data, and the operating system honors that.</li>
+        </ul>
+
+        <p>Without a mechanism like that, the app can't protect the other person in the conversation. It can only hope the user's settings are cautious.</p>
+
+        <h2>Other ways AI changes the picture</h2>
+
+        <p><strong>Metadata gets more valuable.</strong> A human can't read millions of timestamps and contact pairs. A model can find patterns in them: who talks to whom, how often, when, and how that changes. Data that looked harmless when no one could process it looks different now. This is the part of Halonyx I'm least happy with, since the relay sees hashed sender and recipient IDs, timing and ciphertext size.</p>
+
+        <p><strong>Impersonation gets cheaper.</strong> Voice cloning and generated messages make "it sounded like them" a weak signal. Safety Numbers and out-of-band verification matter more for that reason.</p>
+
+        <p><strong>Scanning proposals get a new argument.</strong> Some governments want client-side scanning, and AI-generated abuse material is now used to argue that simple hash lists aren't enough. That pushes toward classifiers running on every device. Any scanning layer sits on the endpoint, outside the encryption, and whoever controls its rules controls what it flags. I don't think a narrow version stays narrow.</p>
+
+        <p><strong>The platform can change underneath you.</strong> The operating system is controlled by a few companies, and an app can't stop them changing what the platform allows. A notification-storage bug on iOS, which was patched, showed how message content can end up somewhere the app never intended.</p>
+
+        <h2>What I'm changing in Halonyx</h2>
+
+        <p>Halonyx is a browser client, so it has fewer defenses than a native app, and I can't set an operating-system screenshot flag. None of the following is done. This is the list I'm working through.</p>
+
+        <ol>
+          <li><strong>Add the agent case to the threat model.</strong> The STRIDE document already covers browser key storage and missing CSP. An agent or extension reading the page or storage is a separate threat, and the entry should say what Halonyx can't defend against.</li>
+          <li><strong>Say it in the README.</strong> End-to-end encryption doesn't protect a compromised endpoint. I'd rather state that plainly than let readers assume otherwise.</li>
+          <li><strong>Keep any assistant features local and narrow.</strong> If I ever add summaries or suggestions, a feature gets the minimum context it needs and no message content leaves the device.</li>
+          <li><strong>Be precise about the DLP scan.</strong> It checks outgoing messages for API keys, tokens and card numbers before encryption. That catches obvious leaks. It isn't a defense against prompt injection and I shouldn't describe it as one.</li>
+          <li><strong>Check hardening against accessibility.</strong> Any change that blocks screen capture or scraping gets tested with a screen reader first.</li>
+          <li><strong>Name an owner for AI-written code.</strong> Code in the crypto and key-handling paths needs a person who has read and understood every line, whoever or whatever drafted it.</li>
+        </ol>
+
+        <h2>Where I'm unsure</h2>
+
+        <p>I haven't seen evidence of an operating-system agent demanding access to a messenger's data in practice. What I'm describing is a direction, based on how these products are being built and marketed. I could be overestimating it.</p>
+
+        <p>I'm also not sure how much a browser app can do. A web client sits above the operating system and the browser, and some defenses simply aren't available to it. I'd like the documentation to be honest about that instead of promising more than it can deliver.</p>
+
+        <p>The takeaway I've settled on is narrow. Encryption covers the path between devices. Agents operate at the two ends of that path. For a small project, the useful response is to be specific about what the system protects, what it doesn't, and who controls the parts it doesn't.</p>
+
+        <p>Halonyx is at <a href="https://github.com/ABHIRAM-CREATOR06/Halonyx" target="_blank" rel="noopener noreferrer">github.com/ABHIRAM-CREATOR06/Halonyx</a>. Review of the threat model and the contributions are truly welcome.</p>
+      </article>
+
+      <section class="dev-discussion" aria-labelledby="discussion-title">
+        <h2 id="discussion-title">DEV.to discussion</h2>
+        <p class="dev-discussion-empty">No public comments yet for this article.</p>
+      </section>
+
+      <p class="article-disclaimer">This article was originally published on DEV Community by Abhiram. <a href="https://dev.to/21espendemp1aaa/ai-agents-dont-break-end-to-end-encryption-they-go-around-it-2og9" target="_blank" rel="noopener noreferrer">Read the original and join the discussion ↗</a></p>
+      <a class="legal-back" href="../blog.html">← ALL ARTICLES</a>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="../index.html" aria-label="Halonyx home"><span class="brand-mark" aria-hidden="true">H</span><span>HALONYX</span></a>
+      <div class="footer-meta"><span>PRIVATE BY DESIGN / 2026</span><span>OPEN SOURCE / AGPL-3.0</span></div>
+      <nav class="footer-links" aria-label="Legal and project links">
+        <a href="../blog.html">BLOG</a>
+        <a href="../benchmark.html">BENCHMARKS</a>
+        <a href="../privacy.html">PRIVACY</a>
+        <a href="../terms.html">TERMS</a>
+        <a href="../contributors.html">CONTRIBUTORS</a>
+        <a href="https://github.com/ABHIRAM-CREATOR06/Halonyx-Web" target="_blank" rel="noreferrer">GITHUB ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>
