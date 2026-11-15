@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="Everyone who shaped Halonyx — the core team and open-source contributors." />
+    <title>Contributors / HALONYX</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23050505' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23f4f4f0' d='M16 2l12 6.9v14.2L16 30 4 23.1V8.9z'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-weight='700' font-size='16' fill='%23050505' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/landing.css?v=20261021" />
+    <style>
+      /* ── contributors page ── */
+      .contributors-main {
+        padding-top: 90px;
+        padding-bottom: 120px;
+      }
+
+      .contributors-heading {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 60px;
+        margin-bottom: 0;
+      }
+
+      .contributors-eyebrow {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contributors-eyebrow i {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--white);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgba(244, 244, 240, 0.08);
+      }
+
+      .contributors-heading h1 {
+        font-size: clamp(52px, 7vw, 110px);
+        line-height: 0.88;
+        letter-spacing: -0.07em;
+        font-weight: 600;
+        margin-bottom: 28px;
+      }
+
+      .contributors-heading h1 em {
+        font-style: normal;
+        color: transparent;
+        -webkit-text-stroke: 1px var(--white);
+      }
+
+      .contributors-heading p {
+        max-width: 480px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.65;
+      }
+
+      .contributors-heading p a {
+        color: var(--white);
+        text-decoration: underline;
+        text-decoration-color: #686861;
+        text-underline-offset: 3px;
+      }
+
+      .contributors-heading p a:hover {
+        text-decoration-color: var(--white);
+      }
+
+      /* ── section block ── */
+      .contrib-block {
+        padding-top: 72px;
+      }
+
+      .contrib-block-label {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 32px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .contrib-block-label::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+      }
+
+      /* ── team grid ── */
+      .team-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--line);
+      }
+
+      .team-card {
+        background: var(--bg);
+        padding: 28px 24px 36px;
+        border: 1px solid transparent;
+        transition: background 0.2s ease, border-color 0.2s ease;
+        min-height: 220px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .team-card:hover {
+        background: #11110f;
+        border-color: #555550;
+      }
+
+      .team-id {
+        font: 400 11px var(--mono);
+        color: var(--muted);
+        margin-bottom: auto;
+      }
+
+      .team-card h3 {
+        font-size: 20px;
+        font-weight: 500;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+        margin-top: 48px;
+      }
+
+      .team-card p {
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 10px;
+        font-family: var(--mono);
+        max-width: 200px;
+      }
+
+      /* ── contributor rows ── */
+      .contrib-rows {
+        border-top: 1px solid var(--line);
+      }
+
+      .contrib-row {
+        display: grid;
+        grid-template-columns: 220px 1fr auto;
+        gap: 20px;
+        align-items: start;
+        padding: 28px 0;
+        border-bottom: 1px solid var(--line);
+        transition: background 0.2s ease, padding 0.2s ease;
+      }
+
+      .contrib-row:hover {
+        padding-left: 14px;
+        background: #11110f;
+      }
+
+      .contrib-handle {
+        font: 500 13px var(--mono);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .contrib-handle-mark {
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        background: var(--white);
+        color: var(--bg);
+        font: 700 13px var(--sans);
+        clip-path: polygon(50% 0, 93% 24%, 93% 76%, 50% 100%, 7% 76%, 7% 24%);
+        flex-shrink: 0;
+      }
+
+      .contrib-handle a {
+        text-decoration: underline;
+        text-decoration-color: #686861;
+        text-underline-offset: 3px;
+        transition: text-decoration-color 0.2s ease;
+      }
+
+      .contrib-handle a:hover {
+        text-decoration-color: var(--white);
+      }
+
+      .contrib-desc {
+        color: #bab9b2;
+        font-size: 13px;
+        line-height: 1.65;
+      }
+
+      .contrib-desc strong {
+        display: block;
+        font: 500 10px var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .contrib-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: 400 10px var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        padding: 8px 12px;
+        border: 1px solid var(--line);
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .contrib-link:hover {
+        color: var(--white);
+        border-color: #555550;
+      }
+
+      /* ── special mentions ── */
+      .mentions-panel {
+        margin-top: 72px;
+        border: 1px solid var(--line);
+        background: linear-gradient(135deg, #0e0e0c 0%, transparent 60%);
+        overflow: hidden;
+      }
+
+      .mentions-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: start;
+        padding: 36px 40px 32px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .mentions-kicker {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .mentions-kicker::before {
+        content: '';
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        background: var(--muted);
+        clip-path: polygon(50% 0, 93% 24%, 93% 76%, 50% 100%, 7% 76%, 7% 24%);
+      }
+
+      .mentions-header h2 {
+        font-size: clamp(28px, 3.5vw, 46px);
+        font-weight: 500;
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+
+      .mentions-header h2 span {
+        color: transparent;
+        -webkit-text-stroke: 1px var(--white);
+      }
+
+      .mentions-header p {
+        max-width: 480px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.65;
+        margin-top: 14px;
+      }
+
+      .mentions-org-badge {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .mentions-org-name {
+        font: 500 13px var(--mono);
+        letter-spacing: 0.06em;
+        color: var(--white);
+      }
+
+      .mentions-org-former {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .mentions-org-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font: 400 10px var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        padding: 7px 12px;
+        border: 1px solid var(--line);
+        transition: color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .mentions-org-link:hover {
+        color: var(--white);
+        border-color: #555550;
+      }
+
+      .mentions-people {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1px;
+        background: var(--line);
+      }
+
+      .mention-card {
+        background: var(--bg);
+        padding: 32px 24px 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0;
+        border: 1px solid transparent;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      .mention-card:hover {
+        background: #11110f;
+        border-color: #555550;
+      }
+
+      .mention-avatar {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        background: var(--white);
+        color: var(--bg);
+        font: 700 18px var(--sans);
+        clip-path: polygon(50% 0, 93% 24%, 93% 76%, 50% 100%, 7% 76%, 7% 24%);
+        margin-bottom: 20px;
+        flex-shrink: 0;
+      }
+
+      .mention-card h3 {
+        font-size: 16px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.1;
+        margin-bottom: 6px;
+      }
+
+      .mention-card .mention-org {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .mentions-note {
+        padding: 20px 40px;
+        font: 400 11px var(--mono);
+        letter-spacing: 0.08em;
+        color: #64645f;
+        line-height: 1.6;
+        border-top: 1px solid var(--line);
+      }
+
+      @media (max-width: 780px) {
+        .mentions-header {
+          grid-template-columns: 1fr;
+          padding: 28px 24px;
+          gap: 20px;
+        }
+
+        .mentions-org-badge {
+          align-items: flex-start;
+        }
+
+        .mentions-people {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .mentions-note {
+          padding: 16px 24px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .mentions-people {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── special mentions: remove old org-badge; keep header clean ── */
+      .mentions-org-badge,
+      .mentions-org-name,
+      .mentions-org-former,
+      .mentions-org-link { display: none; }
+
+      /* ── org cards row ── */
+      .mentions-orgs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        background: var(--line);
+        border-top: 1px solid var(--line);
+      }
+
+      .mentions-org-card {
+        background: var(--bg);
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: background 0.2s ease, border-color 0.2s ease;
+      }
+
+      a.mentions-org-card:hover {
+        background: #11110f;
+        border-color: #555550;
+      }
+
+      .mentions-org-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .mentions-org-card-name {
+        font: 500 14px var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--white);
+      }
+
+      .mentions-org-card-arrow {
+        font-size: 18px;
+        color: var(--muted);
+      }
+
+      .mentions-org-card-desc {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        max-width: 380px;
+      }
+
+      .mentions-org-card-url {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.08em;
+        color: #64645f;
+        margin-top: 4px;
+      }
+
+      @media (max-width: 780px) {
+        .mentions-orgs {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ── how to contribute ── */
+      .contrib-cta {
+        margin-top: 72px;
+        padding: 44px 48px;
+        border: 1px solid var(--line);
+        background: linear-gradient(100deg, #11110f, transparent);
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .contrib-cta-label {
+        font: 400 10px var(--mono);
+        letter-spacing: 0.12em;
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+
+      .contrib-cta h2 {
+        font-size: clamp(32px, 4vw, 56px);
+        font-weight: 500;
+        letter-spacing: -0.055em;
+        line-height: 0.95;
+        margin-bottom: 20px;
+      }
+
+      .contrib-cta h2 span {
+        color: transparent;
+        -webkit-text-stroke: 1px var(--white);
+      }
+
+      .contrib-cta p {
+        max-width: 540px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .contrib-cta-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      /* ── legal back link ── */
+      .legal-back {
+        display: inline-block;
+        margin-top: 60px;
+        font: 400 10px var(--mono);
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        transition: color 0.2s ease;
+      }
+
+      .legal-back:hover {
+        color: var(--white);
+      }
+
+      /* ── responsive ── */
+      @media (max-width: 780px) {
+        .contributors-main {
+          padding-top: 56px;
+          padding-bottom: 80px;
+        }
+
+        .team-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .contrib-row {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .mentions-header {
+          grid-template-columns: 1fr;
+          padding: 28px 24px;
+          gap: 20px;
+        }
+
+        .mentions-people {
+          grid-template-columns: repeat(3, 1fr);
+        }
+
+        .mentions-note {
+          padding: 16px 24px;
+        }
+
+        .contrib-cta {
+          grid-template-columns: 1fr;
+          padding: 32px 24px;
+          gap: 24px;
+        }
+
+        .contrib-cta-actions {
+          flex-direction: row;
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .team-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .mentions-people {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .contrib-cta {
+          padding: 28px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Halonyx home">
+        <span class="brand-mark" aria-hidden="true">H</span><span>HALONYX</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html#protocol">PROTOCOL</a>
+        <a href="index.html#principles">CAPABILITIES</a>
+        <a href="index.html#credits">TEAM</a>
+        <a href="blog.html">BLOG</a>
+      </nav>
+      <a class="nav-cta" href="https://halonyx.onrender.com" target="_blank" rel="noreferrer">OPEN APP <span>↗</span></a>
+    </header>
+
+    <main class="contributors-main section-shell">
+
+      <div class="contributors-heading">
+        <div class="contributors-eyebrow">
+          <i aria-hidden="true"></i>
+          CONTRIBUTORS
+        </div>
+        <h1>Built by<br /><em>many hands.</em></h1>
+        <p>
+          Halonyx is an open-source academic project. The core team built the protocol,
+          messenger, and infrastructure. External contributors improve the experience
+          for everyone — from setup guides to code reviews.
+          Read the source on <a href="https://github.com/ABHIRAM-CREATOR06/Halonyx" target="_blank" rel="noreferrer">GitHub ↗</a>.
+        </p>
+      </div>
+
+      <!-- ── Core team ── -->
+      <div class="contrib-block">
+        <div class="contrib-block-label">CORE TEAM · SNGCE / KTU · 2026</div>
+        <div class="team-grid">
+          <article class="team-card">
+            <div class="team-id">01</div>
+            <h3>Abhiram P</h3>
+            <p>Backend · Signal Protocol · Safety Numbers</p>
+          </article>
+          <article class="team-card">
+            <div class="team-id">02</div>
+            <h3>Geo Jose</h3>
+            <p>Frontend · UI/UX · Theme System</p>
+          </article>
+          <article class="team-card">
+            <div class="team-id">03</div>
+            <h3>Anirudh</h3>
+            <p>Frontend · Documentation</p>
+          </article>
+          <article class="team-card">
+            <div class="team-id">04</div>
+            <h3>Antony S Kannampuzha</h3>
+            <p>Database · Infrastructure · Key Storage</p>
+          </article>
+        </div>
+      </div>
+
+      <!-- ── Open-source contributors ── -->
+      <div class="contrib-block">
+        <div class="contrib-block-label">OPEN-SOURCE CONTRIBUTORS</div>
+        <div class="contrib-rows">
+
+          <div class="contrib-row">
+            <div class="contrib-handle">
+              <span class="contrib-handle-mark" aria-hidden="true">A</span>
+              <a href="https://github.com/amrithavdev" target="_blank" rel="noreferrer">@amrithavdev</a>
+            </div>
+            <div class="contrib-desc">
+              <strong>CONTRIBUTOR GUIDE · CROSS-PLATFORM SETUP</strong>
+              Authored the cross-platform contributor setup guide with troubleshooting
+              tips for Windows, Linux, macOS, SQLite, and port conflicts. Significantly
+              reduced friction for new contributors setting up local development
+              environments across different operating systems.
+            </div>
+            <a class="contrib-link" href="https://github.com/ABHIRAM-CREATOR06/Halonyx/pull/13" target="_blank" rel="noreferrer">
+              PR #13 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="contrib-row">
+            <div class="contrib-handle">
+              <span class="contrib-handle-mark" aria-hidden="true">A</span>
+              <a href="https://github.com/amrithavdev" target="_blank" rel="noreferrer">@amrithavdev</a>
+            </div>
+            <div class="contrib-desc">
+              <strong>TEST COVERAGE · REST ROUTE COVERAGE FOR ISSUE #9</strong>
+              Added REST route coverage addressing issue #9, expanding the test suite
+              with endpoint-level assertions to ensure API routes behave correctly
+              under expected and edge-case conditions.
+            </div>
+            <a class="contrib-link" href="https://github.com/ABHIRAM-CREATOR06/Halonyx/pull/16" target="_blank" rel="noreferrer">
+              PR #16 <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── Special mentions ── -->
+      <div class="mentions-panel">
+        <div class="mentions-header">
+          <div>
+            <div class="mentions-kicker">SPECIAL MENTIONS</div>
+            <h2>Ideas from<br /><span>the journey.</span></h2>
+            <p>
+              Builders, architects, and founders who engaged with us throughout
+              the development of Halonyx — sharing perspectives on private
+              messaging, protocol design, and what trustworthy communication
+              actually takes to build. Their conversations shaped how we think
+              about the problem.
+            </p>
+          </div>
+        </div>
+
+        <!-- people -->
+        <div class="mentions-people">
+          <article class="mention-card">
+            <div class="mention-avatar" aria-hidden="true">P</div>
+            <h3>Pascal Reitermann</h3>
+            <span class="mention-org">Solutions Architect · Solace</span>
+          </article>
+          <article class="mention-card">
+            <div class="mention-avatar" aria-hidden="true">V</div>
+            <h3>Vinicius Pereira</h3>
+            <span class="mention-org">AI Bounty Engineer</span>
+          </article>
+          <article class="mention-card">
+            <div class="mention-avatar" aria-hidden="true">R</div>
+            <h3>Richard Smith</h3>
+            <span class="mention-org">Independent Builder · OPC Operator</span>
+          </article>
+          <article class="mention-card">
+            <div class="mention-avatar" aria-hidden="true">E</div>
+            <h3>Evans Owusu</h3>
+            <span class="mention-org">Founder · Yhuu</span>
+          </article>
+        </div>
+
+        <!-- org mentions -->
+        <div class="mentions-orgs">
+          <a class="mentions-org-card" href="https://tryvardum.app/" target="_blank" rel="noreferrer">
+            <div class="mentions-org-top">
+              <span class="mentions-org-card-name">VARDUM</span>
+              <span class="mentions-org-card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <span class="mentions-org-card-desc">Formerly VEIL · Private messenger, secure phones and private AI</span>
+            <span class="mentions-org-card-url">tryvardum.app</span>
+          </a>
+          <a class="mentions-org-card" href="https://voltagegpu.com/" target="_blank" rel="noreferrer">
+            <div class="mentions-org-top">
+              <span class="mentions-org-card-name">VOLTAGEGPU</span>
+              <span class="mentions-org-card-arrow" aria-hidden="true">↗</span>
+            </div>
+            <span class="mentions-org-card-desc">Confidential GPUs on Intel TDX you can verify</span>
+            <span class="mentions-org-card-url">voltagegpu.com</span>
+          </a>
+        </div>
+
+        <p class="mentions-note">
+          Special mentions are individuals and teams whose ideas, feedback, or interactions
+          contributed to the thinking behind Halonyx. They are not project contributors in
+          a code or documentation sense.
+        </p>
+      </div>
+
+      <!-- ── How to contribute ── -->
+      <div class="contrib-cta">
+        <div>
+          <div class="contrib-cta-label">CONTRIBUTE TO HALONYX</div>
+          <h2>Your change<br /><span>ships here.</span></h2>
+          <p>
+            Halonyx is AGPL-3.0 licensed and open to contributions. Bug fixes,
+            documentation improvements, protocol analysis, and test coverage are
+            all welcome. Open an issue first for larger changes, and read the
+            contributor guide before your first pull request.
+          </p>
+        </div>
+        <div class="contrib-cta-actions">
+          <a class="button button-solid" href="https://github.com/ABHIRAM-CREATOR06/Halonyx/issues" target="_blank" rel="noreferrer">
+            OPEN AN ISSUE <span>↗</span>
+          </a>
+          <a class="button button-ghost" href="https://github.com/ABHIRAM-CREATOR06/Halonyx/pulls" target="_blank" rel="noreferrer">
+            VIEW PRS <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <a class="legal-back" href="index.html">← BACK TO HALONYX</a>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand" href="index.html" aria-label="Halonyx home">
+        <span class="brand-mark" aria-hidden="true">H</span><span>HALONYX</span>
+      </a>
+      <div class="footer-meta">
+        <span>PRIVATE BY DESIGN / 2026</span>
+        <span>OPEN SOURCE / AGPL-3.0</span>
+      </div>
+      <nav class="footer-links" aria-label="Legal and project links">
+        <a href="blog.html">BLOG</a>
+        <a href="benchmark.html">BENCHMARKS</a>
+        <a href="privacy.html">PRIVACY</a>
+        <a href="terms.html">TERMS</a>
+        <a href="contributors.html" aria-current="page">CONTRIBUTORS</a>
+        <a href="https://github.com/ABHIRAM-CREATOR06/Halonyx-Web" target="_blank" rel="noreferrer">GITHUB ↗</a>
+      </nav>
+    </footer>
+  </body>
+</html>

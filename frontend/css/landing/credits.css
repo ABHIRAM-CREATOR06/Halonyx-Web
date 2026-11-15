@@ -94,6 +94,7 @@
   display: inline-flex;
   gap: 8px;
   margin-top: 12px;
+  margin-right: 12px;
   font: 400 10px var(--mono);
   letter-spacing: 0.1em;
   text-decoration: none;
