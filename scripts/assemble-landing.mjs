@@ -21,6 +21,7 @@ const vars = {
   SOURCE_REPO: site.project.sourceRepository,
   APP_URL: site.project.appUrl,
   ATLAS_URL: site.project.atlasRepository,
+  PULSE_URL: site.project.pulseRepository,
   INSTITUTION_SHORT: site.institution.short,
   INSTITUTION_NAME: site.institution.name,
   INSTITUTION_AFFILIATION: site.institution.affiliation,

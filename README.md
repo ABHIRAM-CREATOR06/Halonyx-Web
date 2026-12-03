@@ -2,7 +2,7 @@
 
 The public landing site for [Halonyx](https://github.com/ABHIRAM-CREATOR06/Halonyx), an open-source, end-to-end encrypted messenger. This repository contains the static website, its design reference, and links to the live app and companion projects.
 
-> **Live app:** [halonyx.onrender.com](https://halonyx.onrender.com) · **Main project:** [Halonyx](https://github.com/ABHIRAM-CREATOR06/Halonyx) · **Learning companion:** [Atlas](https://github.com/ABHIRAM-CREATOR06/Atlas)
+> **Live app:** [halonyx.onrender.com](https://halonyx.onrender.com) · **Main project:** [Halonyx](https://github.com/ABHIRAM-CREATOR06/Halonyx) · **Learning companion:** [Atlas](https://github.com/ABHIRAM-CREATOR06/Atlas) · **Desktop companion:** [Pulse](https://github.com/ABHIRAM-CREATOR06/pulse)
 
 ## What the site covers
 

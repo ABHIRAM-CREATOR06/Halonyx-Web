@@ -4,7 +4,7 @@
 
 Halonyx is a private communications layer for people who want to understand and control what happens between **send** and **received**. The landing page should feel like a protocol console translated into a premium editorial interface: precise, inspectable, quiet, and slightly technical without becoming difficult to use.
 
-The page introduces Halonyx as a secure messaging product and Atlas as its companion protocol-learning suite. It is not a generic SaaS marketing page. Every major visual and content decision should reinforce privacy, identity ownership, forward secrecy, and inspectability.
+The page introduces Halonyx as a secure messaging product, Atlas as its companion protocol-learning suite, and Pulse as its native Rust desktop companion in development. It is not a generic SaaS marketing page. Every major visual and content decision should reinforce privacy, identity ownership, forward secrecy, and inspectability.
 
 ## Visual language
 
@@ -21,7 +21,7 @@ The page introduces Halonyx as a secure messaging product and Atlas as its compa
 
 ### 1. Global navigation
 
-The header contains the Halonyx mark, text navigation for **Protocol**, **Principles**, **Atlas**, **Team**, and **Blog**, plus a high-contrast **Open App** action. The header remains visually light and does not become a sticky dashboard bar.
+The header contains the Halonyx mark, text navigation for **Protocol**, **Principles**, **Atlas**, **Pulse**, **Team**, and **Blog**, plus a high-contrast **Open App** action. The header remains visually light and does not become a sticky dashboard bar.
 
 ### 2. Hero
 
@@ -79,15 +79,17 @@ The landing page must expose the real project surface, not only the chat experie
 
 Links should point directly to the corresponding GitHub paths so the page stays current with the repository.
 
-### 7. Atlas companion section
+### 7. Atlas & Pulse companion sections
 
 Atlas is presented as the learning companion to Halonyx. The section describes its sequence diagrams, state machines, dependency graphs, and threat scenarios without overloading the landing page with implementation details. The primary action opens the Atlas repository.
+
+Pulse (`ABHIRAM-CREATOR06/pulse`) is presented right below Atlas as a native Rust desktop messenger in development, using an encrypted SQLite vault, local DLP draft inspection, and a pinned `libsignal` core, without claiming messaging readiness before its delivery and recovery gates are complete.
 
 ## Interaction rules
 
 - All primary buttons must be keyboard reachable and visibly focusable.
 - Open App / Start a secure chat links open the live messenger URL (new tab), not a path in this repo.
-- External GitHub and Atlas links open in a new tab with `rel="noreferrer"`.
+- External GitHub, Atlas, and Pulse links open in a new tab with `rel="noreferrer"`.
 - Hover states should change contrast or translate by a small amount; they should never introduce a new color family.
 - The page should remain useful with JavaScript disabled because the landing page is static HTML and CSS.
 - All decorative matrix, noise, and orbital elements must be `aria-hidden` or otherwise excluded from the accessibility tree.

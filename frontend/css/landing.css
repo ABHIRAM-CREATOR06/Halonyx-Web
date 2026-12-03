@@ -772,9 +772,14 @@ h1 em {
   margin-bottom: 0;
   padding: 44px 48px;
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 86px 1fr;
+  gap: 24px;
   border: 1px solid var(--line);
   background: linear-gradient(100deg, #11110f, transparent);
+}
+
+.atlas .section-index {
+  margin-bottom: 22px;
 }
 
 .atlas-mark {
@@ -787,6 +792,7 @@ h1 em {
 
 .atlas h2 {
   font-size: clamp(40px, 5vw, 66px);
+  line-height: 0.96;
 }
 
 .atlas p {
@@ -794,11 +800,15 @@ h1 em {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
-  margin: 20px 0 26px;
+  margin: 22px 0 28px;
 }
 
 .atlas .text-link {
   position: static;
+}
+
+.atlas.pulse {
+  margin-top: 24px;
 }
 
 .site-footer {
@@ -1059,9 +1069,14 @@ h1 em {
 
   .atlas {
     margin-top: 100px;
-    margin-bottom: 95px;
+    margin-bottom: 0;
     padding: 28px 24px;
     display: block;
+  }
+
+  .atlas.pulse {
+    margin-top: 20px;
+    margin-bottom: 95px;
   }
 
   .atlas-mark {
@@ -1227,8 +1242,13 @@ h1 em {
 
   .atlas {
     margin-top: 76px;
-    margin-bottom: 70px;
+    margin-bottom: 0;
     padding: 24px 18px;
+  }
+
+  .atlas.pulse {
+    margin-top: 18px;
+    margin-bottom: 70px;
   }
 
   .atlas p {

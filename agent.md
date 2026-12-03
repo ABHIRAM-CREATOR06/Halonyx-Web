@@ -35,7 +35,7 @@ Maintain the **Halonyx public website** — a static, protocol-aware landing exp
 4. Protocol trace
 5. Security principles
 6. Repository document library (Halonyx repo links)
-7. Atlas companion
+7. Atlas & Pulse companions
 8. Team credits
 9. Footer
 
