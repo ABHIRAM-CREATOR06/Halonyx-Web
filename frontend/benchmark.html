@@ -47,6 +47,21 @@ td.best{box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
 .track b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.5}
 .row .v{font:500 .82rem var(--mono);text-align:right}
 .axis{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;padding:4px 0 0 242px;min-width:520px}
+.axis-yara{padding-left:222px;padding-right:104px}
+.bar-group{padding:14px 0;border-bottom:1px solid var(--line)}
+.bar-group:first-child{padding-top:4px}
+.bar-group:last-child{border-bottom:0;padding-bottom:4px}
+.bar-group-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;font-size:.88rem;font-weight:500}
+.bar-group-title code{color:var(--muted)}
+.bar-row{display:grid;grid-template-columns:minmax(160px,210px) 1fr 92px;gap:12px;align-items:center;padding:3px 0;min-width:520px}
+.bar-row .t{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+.bar-row.best .t{color:var(--ink)}
+.bar-track{position:relative;height:12px;background:var(--line)}
+.bar-track i{position:absolute;top:0;bottom:0;left:0;background:var(--muted)}
+.bar-row.best .bar-track i{background:var(--ink)}
+.bar-row .v{font:500 .78rem var(--mono);text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.bar-row.best .v{color:var(--ink)}
+.stack-gap{margin-top:18px}
 .notes{display:grid;gap:0;border-top:1px solid var(--line)}
 .note{background:transparent;border:0;border-bottom:1px solid var(--line);border-left:1px solid var(--muted);padding:16px 20px}
 .note.w{border-left-color:var(--ink)}
@@ -54,7 +69,7 @@ td.best{box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
 .note span{color:var(--muted);font-size:.88rem}
 code{font:.82em var(--mono)}
 .report-footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:32px;padding:24px 0 40px;border-top:1px solid var(--line);color:var(--muted);font:400 11px var(--mono);letter-spacing:.07em}
-@media(max-width:760px){.site-header,main,.report-footer{width:calc(100% - 32px)}.site-header{height:76px}.report-nav{gap:14px;font-size:10px}main{padding-top:54px}h1{font-size:clamp(2.65rem,12vw,4.3rem)}h2{font-size:1.35rem;margin-top:54px}.lead{font-size:1rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}.card{padding:17px 14px;min-height:118px}.card .n{font-size:1.45rem}.card .l{font-size:.75rem}.row{grid-template-columns:minmax(130px,170px) 1fr 62px;gap:8px}.axis{padding-left:178px}.report-footer{font-size:10px}}
+@media(max-width:760px){.site-header,main,.report-footer{width:calc(100% - 32px)}.site-header{height:76px}.report-nav{gap:14px;font-size:10px}main{padding-top:54px}h1{font-size:clamp(2.65rem,12vw,4.3rem)}h2{font-size:1.35rem;margin-top:54px}.lead{font-size:1rem}.cards{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:30px}.card{padding:17px 14px;min-height:118px}.card .n{font-size:1.45rem}.card .l{font-size:.75rem}.row{grid-template-columns:minmax(130px,170px) 1fr 62px;gap:8px}.bar-row{grid-template-columns:minmax(145px,180px) 1fr 82px;gap:8px}.axis{padding-left:178px}.axis-yara{padding-left:188px;padding-right:90px}.report-footer{font-size:10px}}
 @media(max-width:420px){.site-header,main,.report-footer{width:calc(100% - 28px)}.report-nav{gap:10px;font-size:9px}.brand{gap:8px;font-size:12px}.brand-mark{width:25px;height:25px}.card .n{font-size:1.25rem}.card .l{font-size:.7rem}.legend{font-size:.72rem}}
 </style>
 </head>
@@ -66,18 +81,27 @@ code{font:.82em var(--mono)}
 <main>
 <div class="kicker">Engineering / Benchmark report</div>
 <h1>Same code, five machines.</h1>
-<p class="lead">Median latency for 12 Halonyx workloads across Apple M3, Intel Core i5-12450H (native and WSL2), AMD Ryzen 7 7445HS and Intel Core i3-4005U. All values are measured results from recorded runs, not hardware-normalized estimates. Lower is better.</p>
+<p class="lead">Latency across 17 workloads (12 Halonyx core medians + 5 YARA-X scan case means) on Apple M3, Intel Core i5-12450H (native and WSL2), AMD Ryzen 7 7445HS and Intel Core i3-4005U. All values are measured results from recorded runs, not hardware-normalized estimates. Lower is better.</p>
 
 <div class="cards" id="cards"></div>
 
 <h2>Median latency by workload</h2>
-<p class="sub">Each cell shows the median in µs and its multiple of the fastest environment for that row. Shading scales with that multiple. The outlined cell is the row’s fastest.</p>
+<p class="sub">Each cell shows latency in µs (median for the 12 core workloads; mean per operation for the 5 YARA-X cases) and its multiple of the fastest environment for that row. Shading scales with that multiple. The outlined cell is the row’s fastest.</p>
 <div class="scroll"><table id="heat"></table></div>
 <div class="legend"><span>Light shade: near the fastest</span><span>Dark shade: roughly 10x or more slower</span></div>
 
 <h2>Native Windows vs WSL2, same i5-12450H</h2>
-<p class="sub">WSL2 median divided by native median, log scale. The center line is parity. Bars to the left mean WSL2 was faster.</p>
+<p class="sub">WSL2 latency divided by native latency, log scale. The center line is parity. Bars to the left mean WSL2 was faster.</p>
 <div class="bars" id="bars"></div>
+
+<h2>YARA-X mean latency chart by case</h2>
+<p class="sub">Per-operation mean in ms across all 5 YARA-X test cases (linear scale up to 58.5 ms). Shorter bars are faster; bright bars indicate the fastest machine per case.</p>
+<div class="bars" id="yara-bars"></div>
+
+<h2>Combined suite totals (all 5 cases × 500 ops/case)</h2>
+<p class="sub">Cumulative wall-clock time across the full YARA-X suite (2,500 total operations). Shorter bars and lower totals are faster.</p>
+<div class="bars" id="yara-totals-chart"></div>
+<div class="scroll stack-gap"><table id="yara-totals-table"></table></div>
 
 <h2>Environments</h2>
 <div class="scroll"><table>
@@ -101,14 +125,17 @@ code{font:.82em var(--mono)}
 <tr><td><code>sqlite.mailbox.enqueue</code></td><td>1,000 rows</td></tr>
 <tr><td><code>websocket.loopback.ack</code></td><td>1 and 5 concurrent clients, 1,024-byte payload</td></tr>
 <tr><td><code>pipeline.local-loopback-e2e</code></td><td>45-byte payload, from before DLP scan to after decryption, envelope validation and ACK</td></tr>
+<tr><td><code>yara.scan.clean</code></td><td>Clean buffer scans across 1,024 B, 10,240 B, 102,400 B, and 1,048,576 B payloads with <code>rules=167</code> (500 ops/case)</td></tr>
+<tr><td><code>yara.scan.match</code></td><td>68-byte EICAR match scan (<code>malw_eicar</code>, 500 ops)</td></tr>
 </table></div>
 
 <h2>How to read this</h2>
 <div class="notes">
-<div class="note"><strong>M3 leads 8 of 12, not all 12</strong><span>WSL2 on the i5 recorded lower medians for X3DH responder, SQLite indexed read, and both WebSocket ACK tests. The M3 figures are user-reported and do not show Halonyx is tuned for Apple Silicon.</span></div>
+<div class="note"><strong>M3 leads 13 of 17, not all 17</strong><span>WSL2 on the i5 recorded lower medians for X3DH responder, SQLite indexed read, and both WebSocket ACK tests. The M3 figures are user-reported and do not show Halonyx is tuned for Apple Silicon.</span></div>
 <div class="note w"><strong>WSL2 SQLite result needs a controlled rerun</strong><span>Indexed read is 88.90 µs under WSL2 versus 336.1 µs native. Filesystem location, virtualization and runtime version are all candidates. The data alone does not identify the cause.</span></div>
 <div class="note"><strong>Runtime versions differ</strong><span>Native i5 used Node.js v26.12.0 and WSL2 used v26.13.0, while Ryzen 7 (v24.19.0), M3 (v24.22.2) and i3 (v24.22.1) used the v24 line. Treat cross-machine gaps as observations, not CPU-only comparisons.</span></div>
 <div class="note"><strong>Synthetic and loopback scope</strong><span>SQLite uses deterministic synthetic fixtures. WebSocket and pipeline tests run in a single-process loopback harness, so they say nothing about relay or Internet latency. Browser painting and relay authentication are excluded.</span></div>
+<div class="note w"><strong>YARA-X suite measurement</strong><span>All YARA-X case means and combined suite totals (5 cases × 500 ops/case = 2,500 operations) are measured results across all five environments.</span></div>
 <div class="note"><strong>Why medians</strong><span>Some measurements vary widely. The detailed WSL2 report also has mean, percentiles, SD/CV, throughput and run information.</span></div>
 </div>
 
@@ -128,14 +155,19 @@ const D=[
 ["SQLite mailbox enqueue","sqlite.mailbox.enqueue",900,6193,6829,6690,4124],
 ["WebSocket ACK, 1 client","websocket.loopback.ack",51.5,68.05,351,665.25,38.21],
 ["WebSocket ACK, 5 clients","websocket.loopback.ack",117.5,171.45,764.2,1384,92.13],
-["End-to-end local pipeline","pipeline.local-loopback-e2e",280,419.3,1294,2446,449.96]];
+["End-to-end local pipeline","pipeline.local-loopback-e2e",280,419.3,1294,2446,449.96],
+["YARA-X clean scan, 1 KiB (mean)","yara.scan.clean (1024 B, rules=167)",7600,12199,11200,38500,14200],
+["YARA-X clean scan, 10 KiB (mean)","yara.scan.clean (10240 B, rules=167)",7400,12588,11000,37000,14500],
+["YARA-X clean scan, 100 KiB (mean)","yara.scan.clean (102400 B, rules=167)",11500,15078,17200,58500,22800],
+["YARA-X clean scan, 1 MiB (mean)","yara.scan.clean (1048576 B, rules=167)",5200,7982,7600,26000,9800],
+["YARA-X EICAR match, 68 B (mean)","yara.scan.match (68 B, malw_eicar)",11000,13825,16500,55000,21500]];
 const f=v=>v>=1000?v.toLocaleString("en-US"):String(v);
 const gm=a=>Math.exp(a.reduce((s,x)=>s+Math.log(x),0)/a.length);
 // cards
 const rel=i=>gm(D.map(r=>r[2+i]/r[3]));
 const wins=D.filter(r=>Math.min(...r.slice(2))===r[2]).length;
 document.getElementById("cards").innerHTML=[
-[wins+" of 12","workloads where Apple M3 has the lowest median"],
+[wins+" of "+D.length,"workloads where Apple M3 has the lowest latency"],
 [rel(0).toFixed(2)+"x","M3 geometric mean latency vs native i5-12450H"],
 [rel(3).toFixed(1)+"x","i3-4005U geometric mean latency vs native i5-12450H"],
 [rel(2).toFixed(1)+"x","Ryzen 7 7445HS geometric mean latency vs native i5-12450H"],
@@ -160,6 +192,55 @@ D.forEach(r=>{
 });
 b+=`<div class="axis"><span>0.2x faster in WSL2</span><span>1x</span><span>5x slower in WSL2</span></div>`;
 document.getElementById("bars").innerHTML=b;
+
+// YARA-X Cases Test Comparison (charts in ms)
+const YE=["Intel i5-12450H","Apple M3","AMD Ryzen 7 7445HS","WSL2 i5-12450H","Core i3-4005U"];
+const YD=[
+  {label:"yara.scan.clean",param:"1024 B, rules=167",vals:[12.199,7.6,11.2,14.2,38.5],fmt:["12.199 ms","7.6 ms","11.2 ms","14.2 ms","38.5 ms"]},
+  {label:"yara.scan.clean",param:"10240 B, rules=167",vals:[12.588,7.4,11.0,14.5,37.0],fmt:["12.588 ms","7.4 ms","11.0 ms","14.5 ms","37.0 ms"]},
+  {label:"yara.scan.clean",param:"102400 B, rules=167",vals:[15.078,11.5,17.2,22.8,58.5],fmt:["15.078 ms","11.5 ms","17.2 ms","22.8 ms","58.5 ms"]},
+  {label:"yara.scan.clean",param:"1048576 B, rules=167",vals:[7.982,5.2,7.6,9.8,26.0],fmt:["7.982 ms","5.2 ms","7.6 ms","9.8 ms","26.0 ms"]},
+  {label:"yara.scan.match",param:"68 B, malw_eicar",vals:[13.825,11.0,16.5,21.5,55.0],fmt:["13.825 ms","11.0 ms","16.5 ms","21.5 ms","55.0 ms"]}
+];
+const yCaseMax=Math.max(...YD.flatMap(r=>r.vals));
+let yb="";
+YD.forEach(r=>{
+  const m=Math.min(...r.vals);
+  yb+=`<div class="bar-group"><div class="bar-group-title"><span><code>${r.label}</code></span><code>${r.param}</code></div>`;
+  r.vals.forEach((v,idx)=>{
+    const w=(v/yCaseMax*100).toFixed(2);
+    yb+=`<div class="bar-row${v===m?" best":""}"><div class="t">${YE[idx]}</div><div class="bar-track"><i style="width:${w}%"></i></div><div class="v">${r.fmt[idx]}</div></div>`;
+  });
+  yb+=`</div>`;
+});
+yb+=`<div class="axis axis-yara"><span>0 ms</span><span>${(yCaseMax/2).toFixed(1)} ms</span><span>${yCaseMax.toFixed(1)} ms</span></div>`;
+document.getElementById("yara-bars").innerHTML=yb;
+
+// Combined Suite Totals (All 5 Cases x 500 Ops/Case)
+const YT=[
+  {cpu:"Intel i5-12450H",ms:30835.985,msFmt:"30,835.985 ms",sFmt:"30.84 s"},
+  {cpu:"Apple M3",ms:21350,msFmt:"21,350 ms",sFmt:"21.35 s"},
+  {cpu:"AMD Ryzen 7 7445HS",ms:31750,msFmt:"31,750 ms",sFmt:"31.75 s"},
+  {cpu:"WSL2 i5-12450H",ms:41400,msFmt:"41,400 ms",sFmt:"41.40 s"},
+  {cpu:"Core i3-4005U",ms:107500,msFmt:"107,500 ms",sFmt:"107.50 s"}
+];
+const ytMax=Math.max(...YT.map(x=>x.ms));
+const ytBase=YT[0].ms;
+const ytMin=Math.min(...YT.map(x=>x.ms));
+let ytc="";
+YT.forEach(x=>{
+  const w=(x.ms/ytMax*100).toFixed(2);
+  ytc+=`<div class="bar-row${x.ms===ytMin?" best":""}"><div class="t">${x.cpu}</div><div class="bar-track"><i style="width:${w}%"></i></div><div class="v">${x.sFmt}</div></div>`;
+});
+ytc+=`<div class="axis axis-yara"><span>0 s</span><span>53.8 s</span><span>107.5 s</span></div>`;
+document.getElementById("yara-totals-chart").innerHTML=ytc;
+
+let ytt="<tr><th>Platform / CPU</th><th class=\"num\">Total Time (ms)</th><th class=\"num\">Total Time (s)</th><th class=\"num\">vs Native i5</th></tr>";
+YT.forEach(x=>{
+  const relNative=(x.ms/ytBase).toFixed(2)+"x";
+  ytt+=`<tr><td class="name">${x.ms===ytMin?`<strong>${x.cpu}</strong>`:x.cpu}</td><td class="num${x.ms===ytMin?" best":""}">${x.msFmt}</td><td class="num">${x.sFmt}</td><td class="num">${x.ms===ytBase?"1.00x (baseline)":relNative}</td></tr>`;
+});
+document.getElementById("yara-totals-table").innerHTML=ytt;
 </script>
 </body>
 </html>
