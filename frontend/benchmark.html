@@ -139,6 +139,93 @@ code{font:.82em var(--mono)}
 <div class="note"><strong>Why medians</strong><span>Some measurements vary widely. The detailed WSL2 report also has mean, percentiles, SD/CV, throughput and run information.</span></div>
 </div>
 
+<section id="inference" class="inf">
+<style>
+.inf p{color:var(--muted);max-width:80ch;margin:0 0 14px;font-size:.95rem}
+.inf h3{font-size:1.1rem;font-weight:500;margin:38px 0 8px;letter-spacing:-.02em}
+.inf .scroll{margin:12px 0 18px}
+.inf .notes{margin:12px 0 18px}
+</style>
+<div class="kicker">Inference / Analysis</div>
+<h2>What the numbers say, and what they do not</h2>
+<p class="sub">Derived from the 17 workloads above. Ratios are relative to the native i5-12450H unless stated. Geometric means blend 12 core medians with 5 YARA-X means, so the YARA-X rows carry about 29% of the weight. Every cause below is a hypothesis unless a test is named that confirms it.</p>
+
+<h3>1. Headline ranking</h3>
+<div class="scroll"><table>
+<tr><th>Environment</th><th class="num">All 17</th><th class="num">12 core</th><th class="num">5 YARA-X</th><th>Reading</th></tr>
+<tr><td>Apple M3</td><td class="num">0.60x</td><td class="num">0.57x</td><td class="num">0.68x</td><td>Fastest overall; most rows near 0.66x</td></tr>
+<tr><td>WSL2 (i5)</td><td class="num">0.95x</td><td class="num">0.83x</td><td class="num">1.31x</td><td>Faster on I/O and kernel paths, slower on compute</td></tr>
+<tr><td>Native i5-12450H</td><td class="num">1.00x</td><td class="num">1.00x</td><td class="num">1.00x</td><td>Baseline</td></tr>
+<tr><td>Ryzen 7 7445HS</td><td class="num">1.66x</td><td class="num">2.04x</td><td class="num">1.01x</td><td>Level on YARA-X, about 2x slower elsewhere</td></tr>
+<tr><td>Core i3-4005U</td><td class="num">4.14x</td><td class="num">4.49x</td><td class="num">3.42x</td><td>Slowest everywhere, but absolute times stay small</td></tr>
+</table></div>
+
+<h3>2. Native Windows against WSL2 (same CPU)</h3>
+<p>WSL2 was faster than native in 6 of 12 core rows: X3DH responder 0.58x, DLP 0.93x, SQLite read 0.26x, SQLite enqueue 0.67x, WebSocket ACK 0.56x (1 client) and 0.54x (5 clients). It was slower on Double Ratchet (1.43x encrypt, 1.60x decrypt), key generation (1.23x), fan-out (1.15x) and on all five YARA-X cases (1.15x to 1.56x).</p>
+<p>The split follows the kind of work. Rows dominated by file access, locking and loopback sockets favour Linux. Rows dominated by raw arithmetic favour native Windows, which is expected because the guest sees only 2 of 12 threads and runs under a hypervisor. Inconsistency worth noting: X3DH responder is 0.58x but X3DH initiator is 1.05x, although both do similar curve work. That points to run-to-run noise or a one-off effect, so treat the responder win with caution.</p>
+<div class="notes">
+<div class="note w"><strong>Likely causes of the SQLite read gap (336.1 µs against 88.9 µs)</strong><span>NTFS filter drivers and antivirus scanning on each file operation, against ext4 on a virtual disk; cheaper mmap and locking on Linux; Node v26.12.0 against v26.13.0. Test: place the database on the Linux filesystem and on <code>/mnt/c</code> inside WSL2. If the <code>/mnt/c</code> run is slow, the filesystem is the cause.</span></div>
+<div class="note"><strong>Loopback WebSocket (about 1.8x faster in WSL2)</strong><span>The Linux TCP loopback path is lighter than Windows loopback with its firewall and filtering hooks. Test: raw <code>net</code> socket ping-pong without WebSocket on both sides.</span></div>
+</div>
+
+<h3>3. Why the M3 leads, and where it leads most</h3>
+<p>On compute rows the M3 sits tightly around 0.66x of the i5 (key generation, X3DH, ratchet, DLP and pipeline all fall between 0.66x and 0.69x). Such a uniform ratio suggests a general single-thread advantage, not tuning for Apple Silicon. Two rows break the pattern: group fan-out at 0.40x and SQLite enqueue at 0.145x (900 µs against 6,193 µs).</p>
+<p>The enqueue gap is the one to distrust. If the 1,000 inserts end in a commit, macOS and Windows differ in how strongly <code>fsync</code> is enforced. SQLite on macOS does not force a full drive flush by default, so the M3 may be measuring a weaker durability guarantee. That also fits the three Windows machines landing at 6.2 to 6.8 ms regardless of CPU: a fixed flush cost does not scale with core speed. Test: compare with <code>PRAGMA synchronous</code> and <code>fullfsync</code> set identically on every machine. The M3 figures are also user-reported, so their run conditions are not independently verified.</p>
+
+<h3>4. Ryzen 7 7445HS: slow on some rows, level on YARA-X</h3>
+<div class="scroll"><table>
+<tr><th>Workload group</th><th class="num">Ryzen / i5</th><th>Observation</th></tr>
+<tr><td>Key generation, ratchet, DLP</td><td class="num">1.99x to 2.65x</td><td>Pure CPU work; unlikely to be a real 2x silicon gap</td></tr>
+<tr><td>X3DH responder, SQLite read, enqueue, fan-out</td><td class="num">1.06x to 1.18x</td><td>Close to parity</td></tr>
+<tr><td>WebSocket ACK (1 and 5 clients)</td><td class="num">5.16x, 4.46x</td><td>Largest gap; networking path, not compute</td></tr>
+<tr><td>YARA-X (5 cases)</td><td class="num">0.91x to 1.14x</td><td>Parity</td></tr>
+</table></div>
+<p>A modern Zen 4 core is broadly comparable to a Golden Cove core on single-thread speed, so a 2x loss on pure compute while YARA-X reaches parity is better explained by the software stack than by the chip. The Ryzen ran Node v24.19.0 against v26.12.0 on the i5, which changes V8 and bundled crypto. Laptop power state is the second candidate: on battery or in a balanced plan, an HS part can hold much lower clocks. YARA-X is mostly compiled engine work that does not run through Node JIT code, which is why it is less affected.</p>
+<p>The WebSocket gap needs care. The M3 on Node v24.22.2 recorded 51.5 µs, so the v24 line is not slow on its own. Both slow Windows machines (Ryzen 351 µs, i3 665 µs) show a loopback penalty far bigger than their compute gap, which suggests per-socket overhead such as firewall or antivirus inspection. Test: repeat with the benchmark process excluded from security software and compare raw socket latency.</p>
+
+<h3>5. Is the i3-4005U still usable?</h3>
+<p>It is 2.4x to 7.3x slower than the i5, depending on the row. Compute-heavy rows scale worst (ratchet decrypt 7.3x, ratchet encrypt 6.4x, key generation 5.7x), memory-bound rows less (fan-out 3.0x, SQLite read 2.4x), and SQLite enqueue barely at all (1.08x). The CPU is a 2014 dual-core, 15 W part at 1.7 GHz with no turbo, so the pattern is expected.</p>
+<div class="scroll"><table>
+<tr><th>Operation on the i3</th><th class="num">Latency</th><th>Context</th></tr>
+<tr><td>Double Ratchet encrypt or decrypt, 1 KiB</td><td class="num">about 0.6 ms</td><td>Per message</td></tr>
+<tr><td>Local end-to-end pipeline</td><td class="num">2.4 ms</td><td>DLP, encrypt, validate, decrypt, ACK</td></tr>
+<tr><td>Group fan-out, 49 recipients</td><td class="num">28.8 ms</td><td>Below a typical 100 ms interaction threshold</td></tr>
+<tr><td>YARA-X scan, 100 KiB</td><td class="num">58.5 ms</td><td>Visible if scanning every attachment synchronously</td></tr>
+</table></div>
+<p>For messaging, the i3 is adequate. The only workload where it becomes a real constraint is bulk or repeated malware scanning, where the 2,500-operation suite takes 107.5 s against 30.8 s. Network and relay latency are excluded from this harness, so real-world delay will be larger on every machine.</p>
+
+<h3>6. YARA-X results do not scale with payload size</h3>
+<p>On every machine the 1 MiB case is the fastest and the 100 KiB case the slowest (M3: 7.6, 7.4, 11.5 and 5.2 ms for 1 KiB, 10 KiB, 100 KiB and 1 MiB). A scan time that falls as input grows 1,000-fold cannot be throughput. It indicates a large fixed cost per operation (scanner setup and evaluating 167 rules) plus content-dependent effects from the test buffers. The 68-byte EICAR match is also slower than a clean 1 KiB scan on every machine, so the match path adds cost. Do not quote these figures as MB/s. The suite totals are internally consistent (for example i5: 61.672 ms across the five means times 500 equals 30,836 ms).</p>
+
+<h3>7. Threats to validity</h3>
+<div class="notes">
+<div class="note w"><strong>Mixed Node versions</strong><span>v26.12.0, v26.13.0, v24.19.0, v24.22.1 and v24.22.2 were used. Cross-machine gaps are observations, not CPU-only measurements.</span></div>
+<div class="note w"><strong>Unrecorded power and thermal state</strong><span>Plugged-in status, power plan, background load and thermals are not in the dataset; any of them can move laptop results by tens of percent.</span></div>
+<div class="note w"><strong>Different thread counts</strong><span>WSL2 saw 2 threads, the i3 has 4, the others 8 to 12. Single-threaded rows are unaffected, but concurrency rows may be.</span></div>
+<div class="note"><strong>Medians against means</strong><span>The 12 core rows are medians, the 5 YARA-X rows are means. Both are shown in one geometric mean, which slightly favours machines with fewer outliers.</span></div>
+<div class="note"><strong>Synthetic and single-process scope</strong><span>Fixtures are deterministic and loopback-only; relay, Internet and rendering costs are excluded.</span></div>
+</div>
+
+<h3>8. Controlled rerun protocol</h3>
+<div class="scroll"><table>
+<tr><th>Step</th><th>Purpose</th></tr>
+<tr><td>Pin every machine to the same Node version</td><td>Remove runtime differences</td></tr>
+<tr><td>Plugged in, high-performance plan, 5 minute cool-down between runs</td><td>Remove power and thermal variance</td></tr>
+<tr><td>Identical SQLite pragmas (<code>synchronous</code>, <code>journal_mode</code>, fullfsync) and database on a local disk</td><td>Make enqueue and read results comparable</td></tr>
+<tr><td>Test WSL2 with the database on ext4 and on <code>/mnt/c</code></td><td>Isolate the filesystem effect</td></tr>
+<tr><td>Raw socket ping-pong beside the WebSocket test, with and without security software</td><td>Isolate loopback overhead</td></tr>
+<tr><td>At least 5 runs per machine, report median and spread</td><td>Show noise, especially for the X3DH split</td></tr>
+<tr><td>Add phones as separate rows with model, chipset, Node version and throttling noted</td><td>Extend coverage without mixing methods</td></tr>
+</table></div>
+
+<h3>9. Conclusions</h3>
+<div class="notes">
+<div class="note"><strong>Hardware tuning is not the priority</strong><span>The M3 advantage is a uniform ratio, and Halonyx performs acceptably even on the i3 for messaging workloads.</span></div>
+<div class="note"><strong>Verify SQLite durability settings first</strong><span>The 7x M3 enqueue lead and the flat Windows results both point to flush behaviour, not CPU speed.</span></div>
+<div class="note"><strong>Investigate Windows loopback separately</strong><span>The WebSocket gaps on Ryzen and i3 exceed their compute gaps and are the clearest software-side anomaly in the report.</span></div>
+</div>
+</section>
+
 </main>
 <footer class="report-footer"><span>HALONYX / BENCHMARK REPORT</span><a href="index.html">BACK TO PROJECT ↗</a><a href="https://github.com/ABHIRAM-CREATOR06/Halonyx/blob/main/scripts/benchmark.js" target="_blank" rel="noreferrer">SOURCE ↗</a></footer>
 <script>
