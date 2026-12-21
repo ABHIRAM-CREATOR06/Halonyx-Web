@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
@@ -14,8 +15,22 @@ const manifest = JSON.parse(
   fs.readFileSync(path.join(landingDir, "manifest.json"), "utf8"),
 );
 
+function buildVersion() {
+  const [major, , patch] = site.project.version.split(".");
+  try {
+    const count = execFileSync("git", ["rev-list", "--count", "HEAD"], {
+      cwd: root,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return `${major}.${count}.${patch}`;
+  } catch {
+    return site.project.version;
+  }
+}
+
 const vars = {
-  VERSION: site.project.version,
+  VERSION: buildVersion(),
   LICENSE: site.project.license,
   REPO_URL: site.project.repository,
   SOURCE_REPO: site.project.sourceRepository,

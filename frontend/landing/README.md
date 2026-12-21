@@ -16,6 +16,11 @@ npm run build:landing
 
 Edit partials or `site.json`, then run the command above before commit. `frontend/index.html` is the built artifact served at `/`.
 
+The footer version uses the major and patch components from `site.json` and
+the repository's commit count as the minor component. GitHub Pages rebuilds
+with full history on every deployment. Builds without Git history use the
+version in `site.json` unchanged.
+
 ## Styles
 
 CSS lives under `frontend/css/landing/` and is imported from `frontend/css/landing.css`.
